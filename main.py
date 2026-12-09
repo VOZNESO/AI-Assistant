@@ -1,106 +1,54 @@
-
-import os
-from dotenv import load_dotenv
-from google import genai
+from ai_service import AVAILABLE_TASKS, process_text
 
 
-# Load API Key
-load_dotenv()
-
-API_KEY = os.getenv("GEMINI_API_KEY")
-MODEL = "gemini-3.8-flash"
-
-
-def connect_ai():
-    """Tạo kết nối với Gemini."""
-
-    if not API_KEY:
-        raise ValueError("Khong tim thay GEMINI_API_KEY trong file .env")
-
-    return genai.Client(api_key=API_KEY)
-
-
-def process_text(client, text, task):
-    """Xử lý văn bản theo chức năng được chọn."""
-
-    prompts = {
-        "1": (
-            "Hãy tóm tắt văn bản sau bằng tiếng Việt. "
-            "Giữ lại những thông tin quan trọng:\n\n"
-        ),
-        "2": (
-            "Hãy dịch văn bản sau sang tiếng Anh. "
-            "Giữ nguyên ý nghĩa của nội dung:\n\n"
-        ),
-        "3": (
-            "Hãy viết lại văn bản sau cho rõ ràng, "
-            "tự nhiên và chuyên nghiệp hơn:\n\n"
-        ),
-        "4": (
-            "Hãy phân tích văn bản sau bằng tiếng Việt. "
-            "Trình bày chủ đề, các ý chính và kết luận:\n\n"
-        )
-    }
-
-    if task not in prompts:
-        return "Chuc nang khong hop le."
-
-    prompt = prompts[task] + text
-
-    response = client.interactions.create(
-        model=MODEL,
-        input=prompt,
-        store=False
-    )
-
-    return response.output_text
-
-
-def main():
-    print("==============================")
+def print_menu():
+    """Hiển thị menu chức năng CLI."""
+    print("\n==============================")
     print("       AI ASSISTANT")
     print("==============================")
 
-    print("1. Tom tat van ban")
-    print("2. Dich sang tieng Anh")
-    print("3. Viet lai van ban")
-    print("4. Phan tich van ban")
-    print("0. Thoat")
+    for idx, task_name in enumerate(AVAILABLE_TASKS, start=1):
+        print(f"{idx}. {task_name}")
 
-    task = input("\nChon chuc nang: ").strip()
+    print("0. Thoát")
 
-    if task == "0":
-        print("Tam biet!")
-        return
 
-    if task not in ["1", "2", "3", "4"]:
-        print("Lua chon khong hop le!")
-        return
+def main():
+    while True:
+        print_menu()
+        choice = input("\nChọn chức năng: ").strip()
 
-    text = input("\nNhap van ban can xu ly: ").strip()
+        if choice == "0":
+            print("Tạm biệt!")
+            break
 
-    if not text:
-        print("Van ban khong duoc de trong!")
-        return
+        if not choice.isdigit():
+            print("Lựa chọn không hợp lệ!")
+            continue
 
-    client = None
+        choice_num = int(choice)
 
-    try:
-        client = connect_ai()
+        if not (1 <= choice_num <= len(AVAILABLE_TASKS)):
+            print("Lựa chọn không hợp lệ!")
+            continue
 
-        print("\nAI dang xu ly...")
-        result = process_text(client, text, task)
+        task = AVAILABLE_TASKS[choice_num - 1]
+        text = input("\nNhập văn bản cần xử lý: ").strip()
 
-        print("\n========== KET QUA ==========")
-        print(result)
-        print("=============================")
+        if not text:
+            print("Văn bản không được để trống!")
+            continue
 
-    except Exception as error:
-        print("\nDa xay ra loi:", error)
+        try:
+            print("\nAI đang xử lý...")
+            result = process_text(text, task)
 
-    finally:
-        if client:
-            client.close()
+            print("\n========== KẾT QUẢ ==========")
+            print(result)
+            print("=============================")
+
+        except Exception as error:
+            print("\nĐã xảy ra lỗi:", error)
 
 
 if __name__ == "__main__":

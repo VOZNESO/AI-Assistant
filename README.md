@@ -10,6 +10,9 @@ Trợ lý xử lý văn bản cá nhân sử dụng **Google Gemini AI** (`gemin
 - **Dịch sang tiếng Anh**: Dịch văn bản sang tiếng Anh tự nhiên, giữ nguyên ý nghĩa.
 - **Viết lại văn bản**: Chỉnh sửa câu chữ rõ ràng, tự nhiên và chuyên nghiệp hơn.
 - **Phân tích văn bản**: Trình bày chủ đề, các ý chính và kết luận bằng tiếng Việt.
+- **Kiểm tra chính tả & ngữ pháp**: Phát hiện lỗi chính tả, ngữ pháp, dấu câu và đề xuất bản sửa hoàn chỉnh.
+- **Trích xuất từ khóa**: Lọc ra các từ khóa và cụm từ quan trọng nhất từ văn bản.
+- **Tạo tiêu đề**: Đề xuất 5 tiêu đề hấp dẫn, rõ ràng và phù hợp cho văn bản.
 - **Thống kê văn bản trực tiếp** (Web UI): Đếm số từ và số ký tự theo thời gian thực.
 - **Tải xuống kết quả** (Web UI): Xuất kết quả xử lý ra tệp `ai_result.txt`.
 
@@ -106,7 +109,7 @@ Sau khi chạy, mở trình duyệt tại địa chỉ hiển thị trên termin
 python main.py
 ```
 
-Làm theo menu hiển thị trên terminal để chọn chức năng (`1`–`4`, hoặc `0` để thoát) và nhập văn bản cần xử lý.
+Làm theo menu hiển thị trên terminal để chọn chức năng (`1`–`7`) hoặc thoát (`0`).
 
 ---
 
@@ -115,3 +118,4 @@ Làm theo menu hiển thị trên terminal để chọn chức năng (`1`–`4`,
 - [Google GenAI SDK (`google-genai`)](https://pypi.org/project/google-genai/) — Gọi mô hình `gemini-3.8-flash`
 - [Streamlit](https://streamlit.io/) — Xây dựng giao diện web tương tác
 - [python-dotenv](https://pypi.org/project/python-dotenv/) — Quản lý biến môi trường từ tệp `.env`
+

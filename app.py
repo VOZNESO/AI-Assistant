@@ -1,6 +1,6 @@
 
 import streamlit as st
-from ai_service import process_text
+from ai_service import AVAILABLE_TASKS, process_text
 
 st.set_page_config(
     page_title="AI Assistant",
@@ -17,12 +17,7 @@ st.divider()
 # Chọn chức năng
 task = st.selectbox(
     "Chọn chức năng AI",
-    [
-        "Tóm tắt văn bản",
-        "Dịch sang tiếng Anh",
-        "Viết lại văn bản",
-        "Phân tích văn bản"
-    ]
+    AVAILABLE_TASKS
 )
 
 # Ô nhập văn bản
