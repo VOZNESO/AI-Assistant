@@ -13,6 +13,7 @@ Trợ lý xử lý văn bản cá nhân sử dụng **Google Gemini AI** (`gemin
 - **Kiểm tra chính tả & ngữ pháp**: Phát hiện lỗi chính tả, ngữ pháp, dấu câu và đề xuất bản sửa hoàn chỉnh.
 - **Trích xuất từ khóa**: Lọc ra các từ khóa và cụm từ quan trọng nhất từ văn bản.
 - **Tạo tiêu đề**: Đề xuất 5 tiêu đề hấp dẫn, rõ ràng và phù hợp cho văn bản.
+- **Tải tệp & Hỏi đáp tài liệu (Document Q&A)**: Hỗ trợ tải lên tệp `.txt`, `.md`, `.pdf`, chia đoạn thông minh (chunking) và hỏi đáp trực tiếp trên nội dung tài liệu.
 - **Thống kê văn bản trực tiếp** (Web UI): Đếm số từ và số ký tự theo thời gian thực.
 - **Tải xuống kết quả** (Web UI): Xuất kết quả xử lý ra tệp `ai_result.txt`.
 
@@ -22,13 +23,20 @@ Trợ lý xử lý văn bản cá nhân sử dụng **Google Gemini AI** (`gemin
 
 ```text
 AI-Assistant/
-├── app.py              # Giao diện web Streamlit
-├── ai_service.py       # Module kết nối và xử lý văn bản với Gemini AI
-├── main.py             # Phiên bản giao diện dòng lệnh (CLI)
-├── requirements.txt    # Danh sách thư viện Python cần thiết
-├── .env.example        # Mẫu cấu hình biến môi trường
-├── .gitignore          # Các tệp/thư mục bỏ qua khi commit Git
-└── README.md           # Tài liệu hướng dẫn dự án
+├── .github/
+│   └── workflows/
+│       └── ci.yml          # GitHub Actions CI (ruff + pytest)
+├── tests/
+│   ├── test_ai_service.py
+│   └── test_document_service.py
+├── app.py                  # Giao diện web Streamlit
+├── ai_service.py           # Module kết nối và gọi Gemini AI
+├── document_service.py     # Trích xuất văn bản (.txt, .md, .pdf) & chunking
+├── main.py                 # Phiên bản giao diện dòng lệnh (CLI)
+├── requirements.txt        # Danh sách thư viện Python cần thiết
+├── .env.example            # Mẫu cấu hình biến môi trường
+├── .gitignore              # Các tệp/thư mục bỏ qua khi commit Git
+└── README.md               # Tài liệu hướng dẫn dự án
 ```
 
 ---
@@ -109,7 +117,21 @@ Sau khi chạy, mở trình duyệt tại địa chỉ hiển thị trên termin
 python main.py
 ```
 
-Làm theo menu hiển thị trên terminal để chọn chức năng (`1`–`7`) hoặc thoát (`0`).
+Làm theo menu hiển thị trên terminal để chọn chức năng (`1`–`7`), hỏi đáp tài liệu (`8`), hoặc thoát (`0`).
+
+---
+
+## 🧪 Kiểm thử & Chất lượng mã nguồn
+
+Dự án tích hợp **pytest** (kèm mock Gemini API) và **ruff** linter, đồng thời tự động chạy qua **GitHub Actions** (`.github/workflows/ci.yml`) khi push/PR lên nhánh `main`:
+
+```bash
+# Kiểm tra code style
+ruff check .
+
+# Chạy unit tests
+pytest -v
+```
 
 ---
 

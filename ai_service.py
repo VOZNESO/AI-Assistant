@@ -1,11 +1,12 @@
-
 import os
+
 from dotenv import load_dotenv
 from google import genai
 
+from document_service import chunk_text, select_relevant_chunks
+
 load_dotenv()
 
-API_KEY = os.getenv("GEMINI_API_KEY")
 MODEL = "gemini-3.8-flash"
 
 TASKS = {
@@ -42,28 +43,53 @@ TASKS = {
 AVAILABLE_TASKS = list(TASKS.keys())
 
 
-def process_text(text, task):
-    """Xử lý văn bản bằng Gemini AI theo chức năng được chọn."""
-
-    if not API_KEY:
+def _call_gemini(prompt):
+    """Gửi prompt tới Gemini API và trả về kết quả văn bản."""
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
         raise ValueError("Khong tim thay API Key!")
 
+    client = genai.Client(api_key=api_key)
+    try:
+        response = client.interactions.create(
+            model=MODEL,
+            input=prompt,
+            store=False
+        )
+        return response.output_text
+    finally:
+        client.close()
+
+
+def process_text(text, task):
+    """Xử lý văn bản bằng Gemini AI theo chức năng được chọn."""
     if not text or not text.strip():
         raise ValueError("Van ban khong duoc de trong!")
 
     if task not in TASKS:
         raise ValueError("Chuc nang khong hop le!")
 
-    client = genai.Client(api_key=API_KEY)
+    return _call_gemini(TASKS[task] + text)
 
-    try:
-        response = client.interactions.create(
-            model=MODEL,
-            input=TASKS[task] + text,
-            store=False
-        )
 
-        return response.output_text
+def answer_document_question(document_text, question):
+    """Trả lời câu hỏi dựa trên nội dung tài liệu được cung cấp."""
+    if not document_text or not document_text.strip():
+        raise ValueError("Noi dung tai lieu khong duoc de trong!")
 
-    finally:
-        client.close()
+    if not question or not question.strip():
+        raise ValueError("Cau hoi khong duoc de trong!")
+
+    chunks = chunk_text(document_text)
+    relevant_chunks = select_relevant_chunks(chunks, question, top_k=4)
+    context = "\n\n---\n\n".join(relevant_chunks)
+
+    prompt = (
+        "Bạn là trợ lý AI phân tích tài liệu. Hãy trả lời câu hỏi dựa trên "
+        "các đoạn trích tài liệu dưới đây bằng tiếng Việt. Nếu tài liệu không "
+        "chứa thông tin để trả lời, hãy nói rõ là không tìm thấy trong tài liệu.\n\n"
+        f"=== NỘI DUNG TÀI LIỆU ===\n{context}\n\n"
+        f"=== CÂU HỎI ===\n{question}"
+    )
+
+    return _call_gemini(prompt)
